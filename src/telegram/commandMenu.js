@@ -1,4 +1,5 @@
 import { log } from "../logger.js";
+import { isInboxConfigured } from "../services/feedbackInbox.js";
 
 // The list behind Telegram's menu button. Telegram remembers whatever it was
 // last told, so this used to drift: a command shipped, and the menu only caught
@@ -19,6 +20,7 @@ const COMMANDS = [
   { command: "view", description: "Get the calendar link" },
   { command: "reminders", description: "See and cancel your reminders" },
   { command: "feedback", description: "Report a bug or suggest an idea" },
+  ...(isInboxConfigured() ? [{ command: "my_feedback", description: "See how your feedback is going" }] : []),
   { command: "settings", description: "Choose whether you get update messages" },
 ];
 

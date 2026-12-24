@@ -10,6 +10,7 @@ import { handleReminders } from "./commands/reminders.js";
 import { handleBlast } from "./commands/blast.js";
 import { handleRelease } from "./commands/release.js";
 import { handleFeedback } from "./commands/feedback.js";
+import { handleMyFeedback, registerMyFeedbackHandlers } from "./commands/myFeedback.js";
 import { handleSettings, registerSubscriptionHandlers } from "./commands/settings.js";
 import { registerCallbackHandlers } from "./handlers/callbacks.js";
 import { registerReplyHandler } from "./handlers/replies.js";
@@ -52,6 +53,7 @@ export function createBot() {
   bot.command("blast", handleBlast);
   bot.command("release", handleRelease);
   bot.command("feedback", handleFeedback);
+  bot.command("my_feedback", handleMyFeedback);
   bot.command("settings", handleSettings);
   registerSubscriptionHandlers(bot);
   registerCallbackHandlers(bot);
@@ -59,6 +61,7 @@ export function createBot() {
   registerBroadcastActionHandlers(bot);
   registerFeedbackActionHandlers(bot);
   registerFeedbackChoiceHandlers(bot);
+  registerMyFeedbackHandlers(bot);
   registerBroadcastComposeHandler(bot);
   registerIssueComposeHandler(bot);
   registerFeedbackComposeHandler(bot);

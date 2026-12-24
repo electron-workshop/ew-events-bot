@@ -2,6 +2,7 @@ import { createBot } from "./telegram/bot.js";
 import { config } from "./config.js";
 import { log } from "./logger.js";
 import { startReminderScheduler } from "./services/reminderScheduler.js";
+import { startFeedbackInbox } from "./services/feedbackInbox.js";
 import { syncCommandMenu } from "./telegram/commandMenu.js";
 import { dataDir } from "./store/dataDir.js";
 import { version } from "./version.js";
@@ -10,6 +11,7 @@ const bot = createBot();
 
 bot.launch();
 startReminderScheduler(bot);
+startFeedbackInbox(bot);
 // Fire and forget: the menu is cosmetic, and syncCommandMenu never rejects.
 syncCommandMenu(bot);
 log(
