@@ -14,6 +14,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - The command menu in Telegram now lists every command people can use, `/feedback` and `/settings` included. The bot publishes the list itself on startup, so the menu can no longer fall behind what the code actually does.
+- When you send feedback, the bot tells you how it's going: when it's planned, when it's done, and if the team replies. You can turn that off for anything you've sent.
+- `/my_feedback` shows what you've sent and where it's up to.
 
 ## [0.2.0] - 2026-09-06
 

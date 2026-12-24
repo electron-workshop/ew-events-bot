@@ -7,6 +7,20 @@ export function isGithubConfigured() {
   return Boolean(config.githubToken && config.githubRepo);
 }
 
+/** Reads an issue, to see whether it has been closed and how. */
+export async function getIssue(number) {
+  const response = await fetch(`${API_ROOT}/repos/${config.githubRepo}/issues/${Number(number)}`, {
+    headers: {
+      Authorization: `Bearer ${config.githubToken}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) throw new Error(`GitHub returned ${response.status} for issue ${number}`);
+  return response.json();
+}
+
 /**
  * Opens an issue on the configured repo. Returns the created issue's number
  * and html_url. Throws with a readable message so the admin sees why it failed.

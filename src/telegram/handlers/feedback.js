@@ -3,6 +3,7 @@ import { config } from "../../config.js";
 import { isAdmin } from "../isAdmin.js";
 import { answerCb } from "../answerCb.js";
 import { createIssue } from "../../services/github.js";
+import { forwardFeedback, isInboxConfigured, setNotify } from "../../services/feedbackInbox.js";
 import {
   isAwaitingFeedback,
   clearAwaitingFeedback,
@@ -19,6 +20,7 @@ import {
   attributeFeedback,
   cancelFeedback,
   setDraftIssue,
+  updateFeedback,
   isRateLimited,
   RATE_LIMIT,
 } from "../../store/pendingFeedback.js";
@@ -225,6 +227,19 @@ export function registerFeedbackComposeHandler(bot) {
   });
 }
 
+// What the sender sees afterwards, with a way to say they'd rather not hear back.
+function thanks(entry) {
+  const on = entry.notify !== false;
+  return [
+    `Thanks, passed on to the EW team. 🙏\n\n` +
+      (on ? "I'll message you when there's news." : "I won't message you about it.") +
+      " /my_feedback shows how it's going.",
+    Markup.inlineKeyboard([
+      [Markup.button.callback(on ? "Don't message me" : "Message me after all", `fb_news:${entry.id}:${on ? "off" : "on"}`)],
+    ]),
+  ];
+}
+
 // The buttons the *sender* sees, deciding how their feedback is attributed.
 // Only the person who wrote it may touch these.
 export function registerFeedbackChoiceHandlers(bot) {
@@ -273,6 +288,25 @@ export function registerFeedbackChoiceHandlers(bot) {
     await ctx.editMessageText("Cancelled — nothing was sent.").catch(() => {});
   });
 
+  bot.action(/^fb_news:([^:]+):(on|off)$/, async (ctx) => {
+    const entry = getFeedback(ctx.match[1]);
+    if (!entry || String(entry.from.id) !== String(ctx.from.id)) {
+      await answerCb(ctx, "That's not yours to change.");
+      return;
+    }
+    const notify = ctx.match[2] === "on";
+    try {
+      if (entry.inboxId) await setNotify(ctx.from.id, entry.inboxId, notify);
+    } catch (error) {
+      log("feedback", `${entry.id} couldn't change messages: ${error.message}`);
+      await answerCb(ctx, "That didn't work. Try again in a minute.");
+      return;
+    }
+    updateFeedback(entry.id, { notify });
+    await answerCb(ctx);
+    await ctx.editMessageText(...thanks(entry)).catch(() => {});
+  });
+
   bot.action(/^fb_send:([^:]+):(named|anon)$/, async (ctx) => {
     const draft = await ownDraft(ctx, ctx.match[1]);
     if (!draft) return;
@@ -282,7 +316,14 @@ export function registerFeedbackChoiceHandlers(bot) {
     log("feedback", `${entry.id} sent ${anonymous ? "anonymously" : `as ${entry.from.label}`}`);
 
     await answerCb(ctx, "Sent.");
-    await ctx.editMessageText(`Thanks — passed on to the EW team. 🙏`).catch(() => {});
+    if (isInboxConfigured()) {
+      updateFeedback(entry.id, { forward: true, notify: true });
+      await ctx.editMessageText(...thanks(entry)).catch(() => {});
+      // If this doesn't get through, the inbox loop picks it up.
+      forwardFeedback(entry).catch((error) => log("feedback", `${entry.id} not passed on yet: ${error.message}`));
+    } else {
+      await ctx.editMessageText(`Thanks — passed on to the EW team. 🙏`).catch(() => {});
+    }
 
     if (!config.adminChatId) {
       log("feedback", `${entry.id} stored, but ADMIN_CHAT_ID isn't set so nobody was notified`);

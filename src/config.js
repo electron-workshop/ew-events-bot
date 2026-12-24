@@ -49,6 +49,10 @@ export const config = {
   // than the bot refusing to start.
   githubToken: process.env.GITHUB_TOKEN || null,
   githubRepo: process.env.GITHUB_REPO || "electron-workshop/ew-events-bot",
+  // Optional: the team's private feedback inbox. With it, people hear how their
+  // feedback is going and can look it up with /my_feedback.
+  feedbackUrl: (process.env.FEEDBACK_URL || "").replace(/\/$/, "") || null,
+  feedbackToken: process.env.FEEDBACK_TOKEN || null,
   // Linked at the bottom of a release announcement. Leave unset while the repo
   // is private — the link would 404 for everyone who isn't a collaborator.
   changelogUrl: process.env.CHANGELOG_URL || null,

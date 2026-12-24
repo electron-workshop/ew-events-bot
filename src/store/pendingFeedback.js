@@ -93,6 +93,22 @@ export function getFeedback(id) {
   return feedback.find((entry) => entry.id === id) || null;
 }
 
+export function listFeedback() {
+  return [...feedback];
+}
+
+export function getFeedbackByInboxId(inboxId) {
+  return feedback.find((entry) => entry.inboxId === inboxId) || null;
+}
+
+export function updateFeedback(id, changes) {
+  const entry = getFeedback(id);
+  if (!entry) return null;
+  Object.assign(entry, changes);
+  save(feedback);
+  return entry;
+}
+
 export function resolveFeedback(id, { status, issueUrl = null }) {
   const entry = getFeedback(id);
   if (!entry) return null;
